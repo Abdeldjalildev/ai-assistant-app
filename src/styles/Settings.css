@@ -1,0 +1,29 @@
+
+.settings-container {
+  max-width: 600px;
+  margin: auto;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  margin: 20px 0;
+}
+
+.setting-item input,
+.setting-item select {
+  padding: 5px;
+}
+
+.save-btn {
+  padding: 10px 20px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.dark {
+  background: #121212;
+  color: white;
+}

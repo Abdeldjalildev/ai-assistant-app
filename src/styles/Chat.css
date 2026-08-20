@@ -1,0 +1,156 @@
+
+/* ==========================
+   Chat Container
+========================== */
+.chat-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 20px auto;
+  text-align: center;
+}
+
+/* ==========================
+   Title
+========================== */
+.chat-container h1 {
+  margin-bottom: 20px;
+  color: #38bdf8;
+}
+
+/* ==========================
+   Language Selector
+========================== */
+.language-selector {
+  margin-bottom: 20px;
+}
+
+.language-selector select {
+  padding: 8px;
+  border-radius: 6px;
+  margin-left: 10px;
+}
+
+/* ==========================
+   Input Section
+========================== */
+.input-section {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.input-section input {
+  width: 60%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+}
+
+/* ==========================
+   Chat Box
+========================== */
+.text-box {
+  background-color: #111827;
+  padding: 15px;
+  border-radius: 12px;
+  height: 300px;
+  overflow-y: auto;
+  text-align: left;
+  margin-bottom: 15px;
+}
+
+/* Messages */
+.chat-history p {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+/* ==========================
+   Generated Image
+========================== */
+.generated-image {
+  width: 100%;
+  max-width: 300px;
+  margin-top: 10px;
+  border-radius: 10px;
+}
+
+/* ==========================
+   Buttons (Reuse)
+========================== */
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+/* PDF Button */
+.pdf-btn {
+  background-color: #22c55e;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.pdf-btn:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+/* Reuse buttons */
+.submit-btn {
+  background-color: #06b6d4;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+}
+
+.voice-btn {
+  background-color: #ef4444;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+}
+
+/* Hover global */
+button:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.chat-history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+
+
+.message {
+  max-width: 70%;
+  padding: 10px 15px;
+  border-radius: 15px;
+  line-height: 1.5;
+}
+
+
+.message.user {
+  align-self: flex-end;
+  background: #4CAF50;
+  color: white;
+}
+
+
+.message.ai {
+  align-self: flex-start;
+  background: #eee;
+  color: black;
+}
+
+.loading {
+  font-style: italic;
+  opacity: 0.7;
+}

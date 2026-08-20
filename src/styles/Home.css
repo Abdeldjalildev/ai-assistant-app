@@ -1,0 +1,51 @@
+
+.home-container {
+  text-align: center;
+}
+
+/* buttons container */
+.home-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+/* button */
+.home-btn {
+  width: 260px;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: 16px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: 0.3s;
+}
+
+/* hover */
+.home-btn:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+/* icon */
+.btn-icon {
+  font-size: 20px;
+}
+
+/* colors */
+.chat-btn {
+  background-color: #06b6d4;
+}
+
+.voice-btn {
+  background-color: #ef4444;
+}
+
+.settings-btn {
+  background-color: #8b5cf6;
+}
