@@ -1,76 +1,62 @@
-import { createContext, useContext, useState, useEffect } from "react";
-
-/**
- * @typedef {Object} Settings
- * @property {boolean} darkMode
- * @property {string} language   // 2-letter code: "en" | "ar" | "fr"
- * @property {string} apiKey
- * @property {boolean} voice
- */
+import { useState, useEffect } from "react";
+import { SettingsContext } from "./SettingsContext.js";
 
 const DEFAULT_SETTINGS = {
   darkMode: false,
   language: "en",
   apiKey: "",
   voice: true,
+  user: null, // { name: string, email: string } | null
 };
 
-const SettingsContext = createContext(null);
-
-/**
- * Provides global application settings backed by localStorage.
- * All descendants re-render immediately when settings change.
- */
 export function SettingsProvider({ children }) {
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
-
-  // Hydrate from localStorage once on mount.
-  useEffect(() => {
+  const [settings, setSettings] = useState(() => {
     try {
       const raw = localStorage.getItem("settings");
       if (raw) {
         const parsed = JSON.parse(raw);
-        setSettings((prev) => ({ ...prev, ...parsed }));
+        // Legacy migration: user used to be a string
+        if (typeof parsed.user === "string") {
+          parsed.user = { name: parsed.user, email: "" };
+        }
+        return { ...DEFAULT_SETTINGS, ...parsed };
       }
     } catch (err) {
-      console.error("[SettingsProvider] Failed to hydrate settings:", err);
+      console.error("[SettingsProvider] Corrupted settings:", err);
       localStorage.removeItem("settings");
     }
-  }, []);
+    return DEFAULT_SETTINGS;
+  });
 
-  // Persist to localStorage on every change.
   useEffect(() => {
     localStorage.setItem("settings", JSON.stringify(settings));
   }, [settings]);
 
-  // Apply dark mode without clobbering other body classes.
   useEffect(() => {
-    document.body.classList.toggle("dark", settings.darkMode);
+    const root = document.documentElement;
+    if (settings.darkMode) root.classList.add("dark");
+    else root.classList.remove("dark");
   }, [settings.darkMode]);
 
-  /**
-   * Merges partial updates into the current settings object.
-   * @param {Partial<Settings>} partial
-   */
+  useEffect(() => {
+    document.documentElement.dir = settings.language === "ar" ? "rtl" : "ltr";
+  }, [settings.language]);
+
+  // NEW: Sync lang attribute for screen readers, fonts, and TTS voice selection
+  useEffect(() => {
+    document.documentElement.lang = settings.language;
+  }, [settings.language]);
+
   const updateSettings = (partial) => {
     setSettings((prev) => ({ ...prev, ...partial }));
   };
 
+  const login = (userData) => updateSettings({ user: userData });
+  const logout = () => updateSettings({ user: null });
+
   return (
-    <SettingsContext.Provider value={{ settings, updateSettings }}>
+    <SettingsContext.Provider value={{ settings, updateSettings, login, logout }}>
       {children}
     </SettingsContext.Provider>
   );
-}
-
-/**
- * Hook for consuming global settings.
- * @returns {{ settings: Settings, updateSettings: (partial: Partial<Settings>) => void }}
- */
-export function useSettings() {
-  const ctx = useContext(SettingsContext);
-  if (!ctx) {
-    throw new Error("useSettings must be called within a <SettingsProvider>");
-  }
-  return ctx;
 }

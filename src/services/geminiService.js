@@ -1,100 +1,130 @@
-// ==========================================
-// Gemini Service
-// Handles all communication with Google's Gemini API.
-// ==========================================
+import { GoogleGenAI } from "@google/genai";
 
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
+if (!API_KEY) {
+  console.error(
+    "[geminiService] VITE_GEMINI_API_KEY is missing. Add it to your .env file."
+  );
+}
+
+const ai = new GoogleGenAI({ apiKey: API_KEY });
+
 /**
- * Sends a chat prompt to the Gemini API, including full conversation history.
- *
- * @param {string} input - The current user message.
- * @param {Array<{role: string, content: string}>} history - Previous chat turns.
- * @param {string} language - BCP-47 language code (e.g. "en-US", "ar-SA").
- * @returns {Promise<string>} The AI-generated text response.
+ * Converts a File/Blob to a Gemini inlineData part.
  */
-export async function callGeminiAPI(input, history = [], language = "en-US") {
-  if (!API_KEY) {
-    throw new Error(
-      "Missing Gemini API key. Ensure VITE_GEMINI_API_KEY is set in your .env file."
-    );
+function fileToInlineData(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = reader.result.split(",")[1];
+      resolve({
+        inlineData: {
+          mimeType: file.type || "application/octet-stream",
+          data: base64,
+        },
+      });
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Sends a conversational prompt to Gemini with full history, locale awareness,
+ * and optional file attachments (images, PDFs, etc.).
+ *
+ * @param {string} input - Current user text
+ * @param {Array} history - Previous messages
+ * @param {string} language - Locale string
+ * @param {Array} attachments - Current turn file attachments [{ file: File, ... }]
+ */
+export async function callGeminiAPI(
+  input,
+  history = [],
+  language = "en-US",
+  attachments = []
+) {
+  if (!API_KEY) throw new Error("Missing Gemini API key.");
+
+  const contents = [];
+
+  // Map historical messages (including their attachments if any)
+  for (const entry of history) {
+    const parts = [{ text: entry.content || "" }];
+    if (entry.attachments?.length > 0) {
+      for (const att of entry.attachments) {
+        if (att?.file) {
+          const inline = await fileToInlineData(att.file);
+          parts.push(inline);
+        }
+      }
+    }
+    contents.push({
+      role: entry.role === "user" ? "user" : "model",
+      parts,
+    });
   }
 
-  // Map internal history format to Gemini's expected payload shape.
-  // Gemini expects roles: "user" | "model".
-  const contents = history.map((entry) => ({
-    role: entry.role === "user" ? "user" : "model",
-    parts: [{ text: entry.content }],
-  }));
-
-  // Append the latest user message.
-  contents.push({
-    role: "user",
-    parts: [{ text: input }],
-  });
+  // Current turn
+  const currentParts = [{ text: input }];
+  if (attachments?.length > 0) {
+    for (const att of attachments) {
+      if (att?.file) {
+        const inline = await fileToInlineData(att.file);
+        currentParts.push(inline);
+      }
+    }
+  }
+  contents.push({ role: "user", parts: currentParts });
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents,
-          systemInstruction: {
-            parts: [
-              {
-                text: `You are a helpful AI assistant. Respond naturally in the language matching the locale ${language}.`,
-              },
-            ],
-          },
-        }),
-      }
-    );
+    const response = await ai.models.generateContent({
+      model: "gemini-3.6-flash",
+      contents,
+      config: {
+        systemInstruction: {
+          parts: [
+            {
+              text: `You are a helpful AI assistant. Respond naturally in the language matching the locale ${language}.`,
+            },
+          ],
+        },
+      },
+    });
 
-    if (!response.ok) {
-      const errorBody = await response.json().catch(() => ({}));
-      throw new Error(
-        errorBody.error?.message || `Gemini API returned ${response.status}`
-      );
-    }
-
-    const data = await response.json();
-    return (
-      data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-      "I don't have an answer for that."
-    );
+    return response.text?.trim() || "I don't have an answer for that.";
   } catch (err) {
     console.error("[geminiService] callGeminiAPI failed:", err);
-    throw err; // Let the hook decide how to surface this to the UI.
+    throw err;
   }
 }
 
 /**
- * Placeholder image generation service.
- * NOTE: Replace the endpoint below with your actual image provider (e.g., Stability AI, OpenAI DALL·E).
+ * Generates an image via Imagen.
+ * Returns a base64 data URL ready for <img src="...">.
  */
 export async function generateImage(prompt) {
-  if (!prompt?.trim()) {
-    throw new Error("Prompt is required for image generation.");
-  }
+  if (!API_KEY) throw new Error("Missing Gemini API key.");
+  if (!prompt?.trim()) throw new Error("Prompt is required.");
 
-  const response = await fetch(
-    "https://api.image-generation.com/v1/generate",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${API_KEY}`,
-      },
-      body: JSON.stringify({ prompt }),
+  try {
+    const response = await ai.models.generateContent({
+      model: "imagen-3.0-generate-002",
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+    });
+
+    const candidate = response.candidates?.[0];
+    const part = candidate?.content?.parts?.[0];
+
+    if (part?.inlineData?.data) {
+      const mime = part.inlineData.mimeType || "image/png";
+      return `data:${mime};base64,${part.inlineData.data}`;
     }
-  );
 
-  if (!response.ok) {
-    throw new Error(`Image generation request failed: ${response.status}`);
+    throw new Error("No image data returned from Imagen.");
+  } catch (err) {
+    console.error("[geminiService] generateImage failed:", err);
+    throw err;
   }
-
-  const data = await response.json();
-  return data.image_url;
 }

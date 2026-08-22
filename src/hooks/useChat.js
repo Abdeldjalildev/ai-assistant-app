@@ -1,135 +1,166 @@
-// ==========================================
-// useChat Hook
-// Centralizes chat state, persistence, and AI orchestration.
-// ==========================================
-
 import { useState, useEffect, useCallback } from "react";
-import { useSettings } from "../contexts/SettingsContext";
+import { useSettings } from "./useSettings";
+import { useConversations } from "./useConversations";
 import { callGeminiAPI, generateImage } from "../services/geminiService";
-import { speakText } from "../services/ttsService";
 
-// Bridges 2-letter settings codes to full BCP-47 locales.
 const LOCALE_MAP = {
   en: "en-US",
   ar: "ar-SA",
   fr: "fr-FR",
 };
 
-export function useChat(initialLanguage = "en-US") {
+/**
+ * Orchestrates user input, AI responses, and image generation
+ * against the active conversation thread.
+ * TTS is manual only — no automatic speech on response arrival.
+ */
+export function useChat() {
   const { settings } = useSettings();
+  const {
+    conversations,
+    activeId,
+    activeConversation,
+    isReady,
+    createConversation,
+    switchConversation,
+    deleteConversation,
+    updateMessages,
+    updateTitle,
+  } = useConversations();
 
   const [userInput, setUserInput] = useState("");
-  const [responseText, setResponseText] = useState("");
-  const [chatHistory, setChatHistory] = useState([]);
-  const [selectedLanguage, setSelectedLanguage] = useState(initialLanguage);
-  const [imageURL, setImageURL] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [imageURL, setImageURL] = useState("");
+  const [selectedLanguage, setSelectedLanguage] = useState("en-US");
 
-  // Keep chat language in sync with global preferences.
+  // Keep chat language in sync with global settings.
   useEffect(() => {
-    const mapped = LOCALE_MAP[settings.language] || settings.language || initialLanguage;
+    const mapped = LOCALE_MAP[settings.language] || settings.language || "en-US";
     setSelectedLanguage(mapped);
-  }, [settings.language, initialLanguage]);
+  }, [settings.language]);
 
-  // Load persisted history safely on mount.
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("chatHistory");
-      if (!raw) return;
-
-      const savedHistory = JSON.parse(raw);
-      if (Array.isArray(savedHistory) && savedHistory.length > 0) {
-        setChatHistory(savedHistory);
-      }
-    } catch (err) {
-      console.error("[useChat] Failed to parse chatHistory from localStorage:", err);
-      localStorage.removeItem("chatHistory");
-    }
-  }, []);
-
-  // Persist history whenever it changes.
-  useEffect(() => {
-    localStorage.setItem("chatHistory", JSON.stringify(chatHistory));
-  }, [chatHistory]);
+  // Derived message history from the active thread.
+  const chatHistory = activeConversation?.messages || [];
 
   /**
-   * Sends the current user input to Gemini and updates the conversation.
+   * Sends the user's message to Gemini and appends the AI reply
+   * to the active conversation. Auto-creates a thread if none exists.
    */
-  const handleSubmit = useCallback(async () => {
-    const trimmedInput = userInput.trim();
-    if (!trimmedInput) return;
+  const handleSubmit = useCallback(async (payload = {}) => {
+    const text = payload?.text ?? userInput;
+    const attachments = payload?.attachments || [];
+    const trimmed = text.trim();
+
+    if ((!trimmed && attachments.length === 0) || isLoading) return;
 
     setIsLoading(true);
-    setResponseText("");
 
-    const updatedHistory = [
-      ...chatHistory,
-      { role: "user", content: trimmedInput },
-    ];
-    setChatHistory(updatedHistory);
+    // If the user hasn't opened a thread yet, create one on-the-fly.
+    let targetId = activeId;
+    let targetMessages = activeConversation?.messages || [];
+
+    if (!targetId) {
+      targetId = await createConversation(trimmed.slice(0, 40) || "New Chat");
+      targetMessages = [];
+    }
+
+    const userMsg = {
+      role: "user",
+      content: trimmed,
+      attachments,
+      timestamp: Date.now(),
+    };
+    const withUser = [...targetMessages, userMsg];
+
+    // Optimistically persist the user turn.
+    await updateMessages(targetId, withUser);
 
     try {
       const aiResponse = await callGeminiAPI(
-        trimmedInput,
-        updatedHistory,
-        selectedLanguage
+        trimmed,
+        withUser,
+        selectedLanguage,
+        attachments
       );
 
-      setResponseText(aiResponse);
+      const aiMsg = {
+        role: "AI",
+        content: aiResponse,
+        timestamp: Date.now(),
+      };
+      await updateMessages(targetId, [...withUser, aiMsg]);
 
-      const finalHistory = [
-        ...updatedHistory,
-        { role: "AI", content: aiResponse },
-      ];
-      setChatHistory(finalHistory);
-
-      speakText(aiResponse, selectedLanguage);
+      // Auto-rename the thread from the first user message.
+      const conv = conversations.find((c) => c.id === targetId);
+      if (conv?.title === "New Chat" && targetMessages.length === 0) {
+        await updateTitle(targetId, trimmed.slice(0, 40) || "Attachment");
+      }
     } catch (err) {
-      console.error("[useChat] handleSubmit error:", err);
+      console.error("[useChat] Submit error:", err);
       const errorMsg = "Sorry, something went wrong. Please try again.";
-      setResponseText(errorMsg);
-      setChatHistory((prev) => [...prev, { role: "AI", content: errorMsg }]);
+      await updateMessages(targetId, [
+        ...withUser,
+        { role: "AI", content: errorMsg, timestamp: Date.now() },
+      ]);
     } finally {
       setIsLoading(false);
     }
 
     setUserInput("");
-  }, [userInput, chatHistory, selectedLanguage]);
+  }, [
+    userInput,
+    isLoading,
+    activeId,
+    activeConversation,
+    conversations,
+    selectedLanguage,
+    createConversation,
+    updateMessages,
+    updateTitle,
+  ]);
 
-  /**
-   * Generates an image from the provided prompt.
-   */
-  const handleGenerateImage = useCallback(async (prompt) => {
-    if (!prompt?.trim()) return;
-    try {
-      const url = await generateImage(prompt);
-      setImageURL(url);
-    } catch (err) {
-      console.error("[useChat] Image generation failed:", err);
-    }
-  }, []);
+  /** Generates an image from the current prompt. */
+  const handleGenerateImage = useCallback(
+    async (prompt) => {
+      if (!prompt?.trim()) return;
+      try {
+        const url = await generateImage(prompt);
+        setImageURL(url);
+      } catch (err) {
+        console.error("[useChat] Image generation failed:", err);
+      }
+    },
+    []
+  );
 
-  /**
-   * Wipes all chat state and localStorage.
-   */
-  const clearChat = useCallback(() => {
-    setChatHistory([]);
-    setResponseText("");
+  /** Clears messages in the active thread. */
+  const clearChat = useCallback(async () => {
+    if (activeId) await updateMessages(activeId, []);
     setImageURL("");
-    localStorage.removeItem("chatHistory");
-  }, []);
+  }, [activeId, updateMessages]);
+
+  /** Starts a fresh conversation. */
+  const startNewChat = useCallback(async () => {
+    await createConversation("New Chat");
+    setImageURL("");
+  }, [createConversation]);
 
   return {
     userInput,
     setUserInput,
-    responseText,
     chatHistory,
     selectedLanguage,
-    setSelectedLanguage,
     imageURL,
     isLoading,
+    isReady,
+    conversations,
+    activeId,
+    activeConversation,
     handleSubmit,
     handleGenerateImage,
     clearChat,
+    startNewChat,
+    switchConversation,
+    deleteConversation,
   };
 }

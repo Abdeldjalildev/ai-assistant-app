@@ -1,135 +1,326 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useChat } from "../hooks/useChat";
 import { downloadChatPDF } from "../services/pdfService";
-import "../styles/Chat.css";
+import { MarkdownMessage } from "../components/MarkdownMessage";
+import ChatThreadSidebar from "../components/ChatThreadSidebar";
+import { ChatMessageActions } from "../components/ChatMessageActions";
+import { useFileAttachments } from "../hooks/useFileAttachments";
+import { useTranslation } from "../hooks/useTranslation";
+import {
+  FiSend,
+  FiTrash2,
+  FiFileText,
+  FiImage,
+  FiX,
+  FiDownload,
+  FiPaperclip,
+} from "react-icons/fi";
 
 function ChatPage() {
+  const { t } = useTranslation();
   const {
     userInput,
     setUserInput,
     chatHistory,
-    selectedLanguage,
-    setSelectedLanguage,
     imageURL,
     isLoading,
+    isReady,
+    conversations,
+    activeId,
     handleSubmit,
     handleGenerateImage,
     clearChat,
-  } = useChat("en-US");
+    startNewChat,
+    switchConversation,
+    deleteConversation,
+  } = useChat();
 
-  // Ref attached to the scrollable chat container so we can drive it programmatically.
+  const { files, addFiles, removeFile, clearFiles } = useFileAttachments();
+  const fileInputRef = useRef(null);
+
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const chatBoxRef = useRef(null);
 
-  /**
-   * Auto-scroll effect.
-   * Whenever the conversation grows, the typing indicator appears, or an image
-   * is injected, we smoothly scroll the chat box to the very bottom so the
-   * latest content is always in view.
-   */
   useEffect(() => {
     const box = chatBoxRef.current;
     if (!box) return;
-
-    box.scrollTo({
-      top: box.scrollHeight,
-      behavior: "smooth",
-    });
+    box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
   }, [chatHistory, isLoading, imageURL]);
 
-  const languages = [
-    { code: "en-US", name: "English" },
-    { code: "ar-SA", name: "Arabic" },
-    { code: "fr-FR", name: "French" },
-    { code: "es-ES", name: "Spanish" },
-    { code: "de-DE", name: "German" },
-    { code: "ja-JP", name: "Japanese" },
-  ];
+  const onSubmit = (e) => {
+    e.preventDefault();
+    if (!userInput.trim() && files.length === 0) return;
+    handleSubmit({ text: userInput, attachments: files });
+    clearFiles();
+  };
+
+  const onGenerateImage = () => {
+    if (!userInput.trim()) return;
+    handleGenerateImage(userInput);
+  };
+
+  if (!isReady) {
+    return (
+      <div className="flex items-center justify-center h-[calc(100vh-7rem)] text-[var(--text-secondary)] animate-pulse">
+        {t("chat.loading")}
+      </div>
+    );
+  }
 
   return (
-    <div className="chat-container">
-      <h1>AI Chat Assistant</h1>
+    <div className="flex h-[calc(100vh-7rem)] gap-0 lg:gap-5 animate-fade-in">
+      <ChatThreadSidebar
+        conversations={conversations}
+        activeId={activeId}
+        onSwitch={switchConversation}
+        onDelete={deleteConversation}
+        onNewChat={startNewChat}
+        isOpen={sidebarOpen}
+        onToggle={() => setSidebarOpen((v) => !v)}
+      />
 
-      {/* Language selector */}
-      <div className="language-selector">
-        <label>Select Language:</label>
-        <select
-          value={selectedLanguage}
-          onChange={(e) => setSelectedLanguage(e.target.value)}
+      <div className="flex-1 flex flex-col gap-5 min-w-0 max-w-4xl mx-auto w-full px-4 lg:px-0">
+        {/* Header */}
+        <div className="flex items-center justify-between shrink-0 pt-2">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">{t("chat.title")}</h1>
+            <p className="text-sm text-[var(--text-secondary)] mt-0.5">
+              {activeId ? t("chat.subtitleActive") : t("chat.subtitleInactive")}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => downloadChatPDF(chatHistory)}
+              disabled={chatHistory.length === 0}
+              className="flex items-center gap-2 px-3 py-2 rounded-xl glass text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-all disabled:opacity-30"
+              title={t("chat.export")}
+            >
+              <FiFileText className="w-4 h-4" />
+              <span className="hidden sm:inline">{t("chat.export")}</span>
+            </button>
+
+            <button
+              onClick={clearChat}
+              disabled={chatHistory.length === 0}
+              className="flex items-center gap-2 px-3 py-2 rounded-xl glass text-sm font-medium text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-30"
+              title={t("chat.clear")}
+            >
+              <FiTrash2 className="w-4 h-4" />
+              <span className="hidden sm:inline">{t("chat.clear")}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Messages */}
+        <div
+          ref={chatBoxRef}
+          className="flex-1 overflow-y-auto rounded-2xl glass p-5 space-y-5 min-h-0"
         >
-          {languages.map((lang) => (
-            <option key={lang.code} value={lang.code}>
-              {lang.name}
-            </option>
-          ))}
-        </select>
-      </div>
+          {chatHistory.length === 0 && !isLoading && (
+            <div className="h-full flex flex-col items-center justify-center text-center space-y-4 opacity-50">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg">
+                <FiSend className="w-7 h-7 text-white" />
+              </div>
+              <div>
+                <p className="text-[var(--text-secondary)] font-medium">
+                  {conversations.length === 0
+                    ? t("chat.emptyStateTitle")
+                    : t("chat.emptyStateSubtitle")}
+                </p>
+                <button
+                  onClick={startNewChat}
+                  className="mt-3 text-sm text-sky-400 hover:underline"
+                >
+                  {t("chat.startNewChat")}
+                </button>
+              </div>
+            </div>
+          )}
 
-      {/* 
-        Native <form> gives us Enter-key submission for free, plus built-in 
-        accessibility benefits. We stop the default page reload and hand 
-        control to the hook.
-      */}
+          {chatHistory.map((entry, idx) => (
+            <div
+              key={idx}
+              className={`flex ${
+                entry.role === "user" ? "justify-end" : "justify-start"
+              }`}
+            >
+              <div
+                className={`max-w-[90%] sm:max-w-[80%] px-5 py-4 rounded-2xl text-[15px] leading-relaxed ${
+                  entry.role === "user"
+                    ? "bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/20"
+                    : "glass text-[var(--text-primary)]"
+                }`}
+              >
+                {entry.role === "AI" ? (
+                  <MarkdownMessage content={entry.content} />
+                ) : (
+                  <p>{entry.content}</p>
+                )}
+
+                {entry.role === "AI" && (
+                  <ChatMessageActions text={entry.content} />
+                )}
+              </div>
+            </div>
+          ))}
+
+          {isLoading && (
+            <div className="flex justify-start">
+              <div className="glass px-5 py-3.5 rounded-2xl flex items-center gap-2 text-[var(--text-secondary)] text-sm">
+                <span className="w-2 h-2 rounded-full bg-sky-400 animate-bounce" />
+                <span className="w-2 h-2 rounded-full bg-sky-400 animate-bounce [animation-delay:0.15s]" />
+                <span className="w-2 h-2 rounded-full bg-sky-400 animate-bounce [animation-delay:0.3s]" />
+              </div>
+            </div>
+          )}
+
+          {imageURL && (
+            <div className="flex justify-start">
+              <div
+                className="glass p-3 rounded-2xl max-w-sm cursor-pointer hover:scale-[1.02] transition-transform"
+                onClick={() => setShowImageModal(true)}
+              >
+                <img
+                  src={imageURL}
+                  alt={t("chat.aiGenerated")}
+                  className="w-full h-auto rounded-xl object-cover"
+                />
+                <p className="text-xs text-[var(--text-secondary)] mt-2 text-center">
+                  {t("chat.clickToExpand")}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+      {/* File Previews */}
+      {files.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
+          {files.map(({ id, file, url }) => (
+            <div
+              key={id}
+              className="relative flex-shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 pr-6"
+            >
+              {url ? (
+                <img
+                  src={url}
+                  alt=""
+                  className="h-14 w-14 object-cover rounded-lg"
+                />
+              ) : (
+                <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                  <FiFileText className="h-4 w-4" />
+                  <span className="text-xs truncate max-w-[80px]">
+                    {file.name}
+                  </span>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => removeFile(id)}
+                className="absolute -top-1.5 -right-1.5 p-0.5 rounded-full bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-red-400 transition-colors"
+              >
+                <FiX className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Input */}
       <form
-        className="input-section"
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSubmit();
-        }}
+        onSubmit={onSubmit}
+        className="shrink-0 flex items-center gap-3 glass-strong rounded-2xl px-4 py-3"
       >
+        {/* Attachment trigger */}
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className="p-2.5 rounded-xl text-[var(--text-secondary)] hover:text-sky-400 hover:bg-sky-500/10 transition-all"
+          title={t("chat.attachFile")}
+        >
+          <FiPaperclip className="w-5 h-5" />
+        </button>
+
+        {/* Hidden file input */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept="image/*,.pdf,.txt,.doc,.docx"
+          className="hidden"
+          onChange={(e) => {
+            const selected = Array.from(e.target.files || []);
+            if (selected.length > 0) {
+              addFiles(selected);
+            }
+            // Reset so the same file can be selected again
+            e.target.value = "";
+          }}
+        />
+
         <input
           type="text"
-          placeholder="Type your question here..."
           value={userInput}
           onChange={(e) => setUserInput(e.target.value)}
           disabled={isLoading}
+          placeholder={
+            activeId ? t("chat.inputPlaceholder") : t("chat.newChatFirst")
+          }
+          className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-[var(--text-secondary)] disabled:opacity-50"
         />
+
         <button
-          className="submit-btn"
-          type="submit"
-          disabled={isLoading || !userInput.trim()}
+          type="button"
+          onClick={onGenerateImage}
+          disabled={isLoading || !userInput.trim() || !activeId}
+          className="p-2.5 rounded-xl text-[var(--text-secondary)] hover:text-purple-400 hover:bg-purple-500/10 transition-all disabled:opacity-40"
+          title={t("chat.generateImage")}
         >
-          {isLoading ? "Sending..." : "Send"}
+          <FiImage className="w-5 h-5" />
+        </button>
+
+        <button
+          type="submit"
+          disabled={isLoading || (!userInput.trim() && files.length === 0)}
+          className="p-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 hover:scale-105 transition-all disabled:opacity-40 disabled:hover:scale-100"
+        >
+          <FiSend className="w-5 h-5" />
         </button>
       </form>
+      </div>
 
-      {/* Chat history container — ref'd for auto-scroll. */}
-      <div className="chat-history text-box" ref={chatBoxRef}>
-        {isLoading && <p className="loading">AI is typing...</p>}
-
-        {chatHistory.length === 0 && !isLoading && <p>No messages yet.</p>}
-
-        {chatHistory.map((entry, idx) => (
-          <div
-            key={idx}
-            className={`message ${entry.role === "user" ? "user" : "ai"}`}
-          >
-            {entry.content}
+      {/* Image Modal */}
+      {showImageModal && imageURL && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setShowImageModal(false)}
+        >
+          <div className="relative max-w-3xl w-full animate-fade-in">
+            <button
+              onClick={() => setShowImageModal(false)}
+              className="absolute -top-12 right-0 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+            >
+              <FiX className="w-5 h-5" />
+            </button>
+            <img
+              src={imageURL}
+              alt={t("chat.generatedPreview")}
+              className="w-full h-auto rounded-2xl shadow-2xl"
+            />
+            <a
+              href={imageURL}
+              download="generated-image.png"
+              className="absolute bottom-4 right-4 flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 text-white hover:bg-white/20 backdrop-blur-md transition-colors text-sm font-medium"
+            >
+              <FiDownload className="w-4 h-4" />
+              {t("chat.download")}
+            </a>
           </div>
-        ))}
-
-        {imageURL && (
-          <img src={imageURL} alt="Generated" className="generated-image" />
-        )}
-      </div>
-
-      {/* Action buttons */}
-      <div className="actions home-buttons">
-        <button
-          className="pdf-btn"
-          onClick={() => downloadChatPDF(chatHistory)}
-        >
-          Create PDF
-        </button>
-        <button
-          className="submit-btn"
-          onClick={() => handleGenerateImage(userInput)}
-        >
-          Generate Image
-        </button>
-        <button className="voice-btn" onClick={clearChat}>
-          Clear Chat
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
