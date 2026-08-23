@@ -2,6 +2,20 @@ export const translations = {
   en: {
     app: { name: "AI Assistant", tagline: "AI-powered conversations" },
     nav: { home: "Home", chat: "Chat", voice: "Voice", settings: "Settings" },
+    sidebar: {
+      ariaLabel: "Chat threads sidebar",
+      newChat: "New conversation",
+      closeSidebar: "Close sidebar",
+      untitledChat: "New chat",
+      emptyState: "No conversations yet",
+      startFirstChat: "Start your first chat",
+      deleteChat: "Delete conversation",
+      settings: "Settings",
+      timeJustNow: "Just now",
+      timeMinutesAgo: "{count}m ago",
+      timeHoursAgo: "{count}h ago",
+      timeDaysAgo: "{count}d ago",
+    },
     home: {
       subtitle: "Your intelligent companion for conversation, creativity, and productivity.",
       cards: {
@@ -92,6 +106,20 @@ export const translations = {
   ar: {
     app: { name: "المساعد الذكي", tagline: "محادثات مدعومة بالذكاء الاصطناعي" },
     nav: { home: "الرئيسية", chat: "محادثة", voice: "صوتي", settings: "الإعدادات" },
+    sidebar: {
+      ariaLabel: "شريط المحادثات الجانبي",
+      newChat: "محادثة جديدة",
+      closeSidebar: "إغلاق الشريط الجانبي",
+      untitledChat: "محادثة جديدة",
+      emptyState: "لا توجد محادثات بعد",
+      startFirstChat: "ابدأ محادثتك الأولى",
+      deleteChat: "حذف المحادثة",
+      settings: "الإعدادات",
+      timeJustNow: "الآن",
+      timeMinutesAgo: "منذ {count} د",
+      timeHoursAgo: "منذ {count} س",
+      timeDaysAgo: "منذ {count} ي",
+    },
     home: {
       subtitle: "رفيقك الذكي للمحادثة، الإبداع، والإنتاجية.",
       cards: {
@@ -182,6 +210,20 @@ export const translations = {
   fr: {
     app: { name: "Assistant IA", tagline: "Conversations alimentées par l'IA" },
     nav: { home: "Accueil", chat: "Chat", voice: "Voix", settings: "Paramètres" },
+    sidebar: {
+      ariaLabel: "Barre latérale des conversations",
+      newChat: "Nouvelle conversation",
+      closeSidebar: "Fermer la barre latérale",
+      untitledChat: "Nouvelle discussion",
+      emptyState: "Aucune conversation pour l'instant",
+      startFirstChat: "Démarrer votre première discussion",
+      deleteChat: "Supprimer la conversation",
+      settings: "Paramètres",
+      timeJustNow: "À l'instant",
+      timeMinutesAgo: "Il y a {count} min",
+      timeHoursAgo: "Il y a {count} h",
+      timeDaysAgo: "Il y a {count} j",
+    },
     home: {
       subtitle: "Votre compagnon intelligent pour la conversation, la créativité et la productivité.",
       cards: {

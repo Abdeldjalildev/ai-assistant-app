@@ -26,17 +26,10 @@ function Navbar() {
   return (
     <nav className="sticky top-3 sm:top-4 z-50 mx-auto max-w-5xl px-3 sm:px-4">
       <div className="glass-strong rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between relative">
-        {/* Brand / Logo — clickable on mobile to toggle the menu */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((v) => !v)}
-          className="text-left lg:pointer-events-none"
-          aria-label="Toggle navigation menu"
-        >
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
-            {t("app.name")}
-          </h2>
-        </button>
+        {/* Brand */}
+        <h2 className="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
+          {t("app.name")}
+        </h2>
 
         {/* Desktop Navigation */}
         <div className="hidden lg:flex items-center gap-1">
@@ -47,7 +40,6 @@ function Navbar() {
               className={({ isActive }) =>
                 `${linkBase} ${isActive ? linkActive : linkInactive}`
               }
-              onClick={() => setMobileOpen(false)}
             >
               {item.label}
             </NavLink>
@@ -87,10 +79,9 @@ function Navbar() {
           )}
         </button>
 
-        {/* Mobile Dropdown — clean horizontal row underneath the brand */}
+        {/* Mobile Dropdown — fixed position below navbar, z-40 so it hides behind sidebar (z-[70]) when open */}
         {mobileOpen && (
-          <div className="absolute top-full left-4 right-4 sm:left-0 sm:right-0 mt-2 glass-strong rounded-2xl p-3 md:hidden shadow-xl border border-[var(--border)] z-50 animate-fade-in">
-            {/* Nav items in a centered horizontal flex that wraps gracefully */}
+          <div className="fixed left-3 right-3 top-[4.5rem] sm:top-[5rem] z-40 glass-strong rounded-2xl p-3 lg:hidden shadow-xl border border-[var(--border)] animate-fade-in">
             <div className="flex flex-wrap justify-center gap-2">
               {navItems.map((item) => (
                 <NavLink
@@ -110,7 +101,6 @@ function Navbar() {
               ))}
             </div>
 
-            {/* User summary inside the dropdown if logged in */}
             {user && (
               <div className="mt-2 pt-2 border-t border-[var(--border)] flex items-center justify-center gap-3 px-4 py-2">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white text-xs font-bold">

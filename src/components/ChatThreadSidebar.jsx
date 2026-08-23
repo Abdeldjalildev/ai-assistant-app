@@ -63,9 +63,9 @@ const ChatThreadSidebar = ({
 
   return (
     <>
-      {/* Mobile overlay backdrop */}
+      {/* Mobile overlay backdrop — z-[60] sits above navbar (z-50) so the drawer is truly modal */}
       <div
-        className={`fixed inset-0 z-20 bg-black/40 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
           isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
         onClick={onToggle}
@@ -73,13 +73,15 @@ const ChatThreadSidebar = ({
       />
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-30 
+        className={`fixed lg:static inset-y-0 left-0 
           w-72 max-w-[85vw] lg:max-w-none
           ${isCollapsed ? "lg:w-0 lg:opacity-0 lg:overflow-hidden lg:border-none" : "lg:w-72 lg:opacity-100"} 
           glass-strong border-r border-[var(--border)] 
           transform transition-all duration-300 ease-out 
           flex flex-col
           ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
+          /* z-[70] ensures the drawer panel floats above the navbar and overlay */
+          z-[70] lg:z-auto
         `}
         aria-label={t("sidebar.ariaLabel")}
       >
@@ -103,7 +105,7 @@ const ChatThreadSidebar = ({
               <Plus className="h-4 w-4 text-[var(--text-secondary)] transition-colors group-hover:text-[var(--text-primary)]" />
             </button>
 
-            {/* Desktop collapse button — hides the sidebar and lets chat expand */}
+            {/* Desktop collapse button */}
             {onCollapse && (
               <button
                 onClick={onCollapse}
