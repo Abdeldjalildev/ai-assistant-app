@@ -40,34 +40,34 @@ function SettingsPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto animate-fade-in pb-12">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight">{t("settings.title")}</h1>
+    <div className="max-w-2xl mx-auto animate-fade-in pb-12 px-3 sm:px-0">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{t("settings.title")}</h1>
         <p className="text-sm text-[var(--text-secondary)] mt-1">
           {t("settings.subtitle")}
         </p>
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-4 sm:space-y-5">
         {/* Profile */}
-        <section className="glass rounded-2xl p-6 space-y-4">
+        <section className="glass rounded-2xl p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 text-white">
               <FiUser className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-semibold">{t("settings.sections.profile")}</h2>
+            <h2 className="text-base sm:text-lg font-semibold">{t("settings.sections.profile")}</h2>
           </div>
 
           {settings.user ? (
             <div className="flex items-center justify-between glass rounded-xl p-4">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white font-bold">
                   {settings.user.name.charAt(0).toUpperCase()}
                 </div>
-                <div>
-                  <p className="font-medium">{settings.user.name}</p>
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{settings.user.name}</p>
                   {settings.user.email && (
-                    <p className="text-xs text-[var(--text-secondary)]">
+                    <p className="text-xs text-[var(--text-secondary)] truncate">
                       {settings.user.email}
                     </p>
                   )}
@@ -78,10 +78,10 @@ function SettingsPage() {
               </div>
               <button
                 onClick={logout}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+                className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors shrink-0 ml-3"
               >
                 <FiLogOut className="w-4 h-4" />
-                {t("profile.signOut")}
+                <span className="hidden sm:inline">{t("profile.signOut")}</span>
               </button>
             </div>
           ) : (
@@ -112,7 +112,7 @@ function SettingsPage() {
         </section>
 
         {/* Appearance */}
-        <section className="glass rounded-2xl p-6 space-y-4">
+        <section className="glass rounded-2xl p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 rounded-lg bg-gradient-to-br from-violet-400 to-purple-500 text-white">
               {settings.darkMode ? (
@@ -121,10 +121,10 @@ function SettingsPage() {
                 <FiSun className="w-5 h-5" />
               )}
             </div>
-            <h2 className="text-lg font-semibold">{t("settings.sections.appearance")}</h2>
+            <h2 className="text-base sm:text-lg font-semibold">{t("settings.sections.appearance")}</h2>
           </div>
 
-          <div className="flex items-center justify-between p-4 rounded-xl glass">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl glass">
             <div>
               <p className="font-medium text-sm">{t("settings.darkMode")}</p>
               <p className="text-xs text-[var(--text-secondary)] mt-0.5">
@@ -133,7 +133,7 @@ function SettingsPage() {
             </div>
             <button
               onClick={() => updateSettings({ darkMode: !settings.darkMode })}
-              className={`relative w-14 h-8 rounded-full transition-colors duration-300 ${
+              className={`relative w-14 h-8 rounded-full transition-colors duration-300 shrink-0 ${
                 settings.darkMode ? "bg-sky-500" : "bg-slate-300 dark:bg-slate-600"
               }`}
             >
@@ -147,15 +147,16 @@ function SettingsPage() {
         </section>
 
         {/* Language */}
-        <section className="glass rounded-2xl p-6 space-y-4">
+        <section className="glass rounded-2xl p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-500 text-white">
               <FiGlobe className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-semibold">{t("settings.sections.language")}</h2>
+            <h2 className="text-base sm:text-lg font-semibold">{t("settings.sections.language")}</h2>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          {/* Responsive grid: 1 column on mobile, 3 on sm+ */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {languages.map((lang) => (
               <button
                 key={lang.code}
@@ -174,12 +175,12 @@ function SettingsPage() {
         </section>
 
         {/* API Key */}
-        <section className="glass rounded-2xl p-6 space-y-4">
+        <section className="glass rounded-2xl p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white">
               <FiKey className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-semibold">{t("settings.sections.apiConfig")}</h2>
+            <h2 className="text-base sm:text-lg font-semibold">{t("settings.sections.apiConfig")}</h2>
           </div>
 
           <div className="space-y-3">
@@ -200,15 +201,15 @@ function SettingsPage() {
         </section>
 
         {/* Voice */}
-        <section className="glass rounded-2xl p-6 space-y-4">
+        <section className="glass rounded-2xl p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 rounded-lg bg-gradient-to-br from-rose-400 to-pink-500 text-white">
               <FiMic className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-semibold">{t("settings.sections.voiceAssistant")}</h2>
+            <h2 className="text-base sm:text-lg font-semibold">{t("settings.sections.voiceAssistant")}</h2>
           </div>
 
-          <div className="flex items-center justify-between p-4 rounded-xl glass">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl glass">
             <div>
               <p className="font-medium text-sm">{t("settings.enableVoice")}</p>
               <p className="text-xs text-[var(--text-secondary)] mt-0.5">
@@ -217,7 +218,7 @@ function SettingsPage() {
             </div>
             <button
               onClick={() => updateSettings({ voice: !settings.voice })}
-              className={`relative w-14 h-8 rounded-full transition-colors duration-300 ${
+              className={`relative w-14 h-8 rounded-full transition-colors duration-300 shrink-0 ${
                 settings.voice ? "bg-sky-500" : "bg-slate-300 dark:bg-slate-600"
               }`}
             >
@@ -232,25 +233,25 @@ function SettingsPage() {
 
         {/* Save */}
         <button
-          onClick={handleSave}
-          className={`w-full py-3.5 rounded-xl text-sm font-semibold shadow-lg transition-all ${
-            savedFlash
-              ? "bg-emerald-500 text-white shadow-emerald-500/20"
-              : "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sky-500/20 hover:shadow-sky-500/30 hover:scale-[1.01]"
-          }`}
-        >
-          {savedFlash ? (
-            <span className="flex items-center justify-center gap-2">
-              <FiCheck className="w-4 h-4" />
-              {t("settings.savedSuccessfully")}
-            </span>
-          ) : (
-            t("settings.saveChanges")
-          )}
-        </button>
-      </div>
-    </div>
-  );
+                  onClick={handleSave}
+         className={`w-full py-3 sm:py-3.5 rounded-xl text-sm font-semibold shadow-lg transition-all ${
+           savedFlash
+             ? "bg-emerald-500 text-white shadow-emerald-500/20"
+             : "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sky-500/20 hover:shadow-sky-500/30 hover:scale-[1.01]"
+         }`}
+       >
+         {savedFlash ? (
+           <span className="flex items-center justify-center gap-2">
+             <FiCheck className="w-4 h-4" />
+             {t("settings.savedSuccessfully")}
+           </span>
+         ) : (
+           t("settings.saveChanges")
+         )}
+       </button>
+     </div>
+   </div>
+ );
 }
 
 export default SettingsPage;

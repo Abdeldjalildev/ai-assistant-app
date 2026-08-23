@@ -42,6 +42,7 @@ function ChatPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const chatBoxRef = useRef(null);
 
+  // Auto-scroll to the latest message whenever history or loading state changes.
   useEffect(() => {
     const box = chatBoxRef.current;
     if (!box) return;
@@ -62,14 +63,15 @@ function ChatPage() {
 
   if (!isReady) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-7rem)] text-[var(--text-secondary)] animate-pulse">
+      <div className="flex items-center justify-center h-full text-[var(--text-secondary)] animate-pulse">
         {t("chat.loading")}
       </div>
     );
   }
 
   return (
-    <div className="flex h-[calc(100vh-7rem)] gap-0 lg:gap-5 animate-fade-in">
+    <div className="flex h-full gap-0 lg:gap-5 animate-fade-in">
+      {/* Thread Sidebar */}
       <ChatThreadSidebar
         conversations={conversations}
         activeId={activeId}
@@ -80,21 +82,24 @@ function ChatPage() {
         onToggle={() => setSidebarOpen((v) => !v)}
       />
 
-      <div className="flex-1 flex flex-col gap-5 min-w-0 max-w-4xl mx-auto w-full px-4 lg:px-0">
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col gap-3 sm:gap-5 min-w-0 max-w-4xl mx-auto w-full px-3 sm:px-4 lg:px-0">
         {/* Header */}
-        <div className="flex items-center justify-between shrink-0 pt-2">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{t("chat.title")}</h1>
-            <p className="text-sm text-[var(--text-secondary)] mt-0.5">
+        <div className="flex items-center justify-between shrink-0 pt-1 sm:pt-2">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight truncate">
+              {t("chat.title")}
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5 truncate">
               {activeId ? t("chat.subtitleActive") : t("chat.subtitleInactive")}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-3">
             <button
               onClick={() => downloadChatPDF(chatHistory)}
               disabled={chatHistory.length === 0}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl glass text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-all disabled:opacity-30"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl glass text-xs sm:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-all disabled:opacity-30"
               title={t("chat.export")}
             >
               <FiFileText className="w-4 h-4" />
@@ -104,7 +109,7 @@ function ChatPage() {
             <button
               onClick={clearChat}
               disabled={chatHistory.length === 0}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl glass text-sm font-medium text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-30"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl glass text-xs sm:text-sm font-medium text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-30"
               title={t("chat.clear")}
             >
               <FiTrash2 className="w-4 h-4" />
@@ -116,15 +121,15 @@ function ChatPage() {
         {/* Messages */}
         <div
           ref={chatBoxRef}
-          className="flex-1 overflow-y-auto rounded-2xl glass p-5 space-y-5 min-h-0"
+          className="flex-1 overflow-y-auto rounded-2xl glass p-3 sm:p-5 space-y-3 sm:space-y-5 min-h-0"
         >
           {chatHistory.length === 0 && !isLoading && (
             <div className="h-full flex flex-col items-center justify-center text-center space-y-4 opacity-50">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg">
-                <FiSend className="w-7 h-7 text-white" />
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg">
+                <FiSend className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
               </div>
               <div>
-                <p className="text-[var(--text-secondary)] font-medium">
+                <p className="text-[var(--text-secondary)] font-medium text-sm sm:text-base">
                   {conversations.length === 0
                     ? t("chat.emptyStateTitle")
                     : t("chat.emptyStateSubtitle")}
@@ -147,7 +152,7 @@ function ChatPage() {
               }`}
             >
               <div
-                className={`max-w-[90%] sm:max-w-[80%] px-5 py-4 rounded-2xl text-[15px] leading-relaxed ${
+                className={`max-w-[92%] sm:max-w-[85%] lg:max-w-[80%] px-4 sm:px-5 py-3 sm:py-4 rounded-2xl text-sm sm:text-[15px] leading-relaxed ${
                   entry.role === "user"
                     ? "bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/20"
                     : "glass text-[var(--text-primary)]"
@@ -168,7 +173,7 @@ function ChatPage() {
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="glass px-5 py-3.5 rounded-2xl flex items-center gap-2 text-[var(--text-secondary)] text-sm">
+              <div className="glass px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl flex items-center gap-2 text-[var(--text-secondary)] text-sm">
                 <span className="w-2 h-2 rounded-full bg-sky-400 animate-bounce" />
                 <span className="w-2 h-2 rounded-full bg-sky-400 animate-bounce [animation-delay:0.15s]" />
                 <span className="w-2 h-2 rounded-full bg-sky-400 animate-bounce [animation-delay:0.3s]" />
@@ -179,7 +184,7 @@ function ChatPage() {
           {imageURL && (
             <div className="flex justify-start">
               <div
-                className="glass p-3 rounded-2xl max-w-sm cursor-pointer hover:scale-[1.02] transition-transform"
+                className="glass p-2.5 sm:p-3 rounded-2xl max-w-xs sm:max-w-sm cursor-pointer hover:scale-[1.02] transition-transform"
                 onClick={() => setShowImageModal(true)}
               >
                 <img
@@ -195,101 +200,95 @@ function ChatPage() {
           )}
         </div>
 
-      {/* File Previews */}
-      {files.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
-          {files.map(({ id, file, url }) => (
-            <div
-              key={id}
-              className="relative flex-shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 pr-6"
-            >
-              {url ? (
-                <img
-                  src={url}
-                  alt=""
-                  className="h-14 w-14 object-cover rounded-lg"
-                />
-              ) : (
-                <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                  <FiFileText className="h-4 w-4" />
-                  <span className="text-xs truncate max-w-[80px]">
-                    {file.name}
-                  </span>
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() => removeFile(id)}
-                className="absolute -top-1.5 -right-1.5 p-0.5 rounded-full bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-red-400 transition-colors"
+        {/* File Previews */}
+        {files.length > 0 && (
+          <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
+            {files.map(({ id, file, url }) => (
+              <div
+                key={id}
+                className="relative flex-shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 pr-6"
               >
-                <FiX className="h-3 w-3" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+                {url ? (
+                  <img
+                    src={url}
+                    alt=""
+                    className="h-12 w-12 sm:h-14 sm:w-14 object-cover rounded-lg"
+                  />
+                ) : (
+                  <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                    <FiFileText className="h-4 w-4" />
+                    <span className="text-xs truncate max-w-[80px]">
+                      {file.name}
+                    </span>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => removeFile(id)}
+                  className="absolute -top-1.5 -right-1.5 p-0.5 rounded-full bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-red-400 transition-colors"
+                >
+                  <FiX className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
-      {/* Input */}
-      <form
-        onSubmit={onSubmit}
-        className="shrink-0 flex items-center gap-3 glass-strong rounded-2xl px-4 py-3"
-      >
-        {/* Attachment trigger */}
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="p-2.5 rounded-xl text-[var(--text-secondary)] hover:text-sky-400 hover:bg-sky-500/10 transition-all"
-          title={t("chat.attachFile")}
+        {/* Input Bar */}
+        <form
+          onSubmit={onSubmit}
+          className="shrink-0 flex items-center gap-2 sm:gap-3 glass-strong rounded-2xl px-3 sm:px-4 py-2 sm:py-3"
         >
-          <FiPaperclip className="w-5 h-5" />
-        </button>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="p-2 sm:p-2.5 rounded-xl text-[var(--text-secondary)] hover:text-sky-400 hover:bg-sky-500/10 transition-all"
+            title={t("chat.attachFile")}
+          >
+            <FiPaperclip className="w-5 h-5" />
+          </button>
 
-        {/* Hidden file input */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept="image/*,.pdf,.txt,.doc,.docx"
-          className="hidden"
-          onChange={(e) => {
-            const selected = Array.from(e.target.files || []);
-            if (selected.length > 0) {
-              addFiles(selected);
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              const selected = Array.from(e.target.files || []);
+              if (selected.length > 0) addFiles(selected);
+              e.target.value = "";
+            }}
+          />
+
+          <input
+            type="text"
+            value={userInput}
+            onChange={(e) => setUserInput(e.target.value)}
+            disabled={isLoading}
+            placeholder={
+              activeId ? t("chat.inputPlaceholder") : t("chat.newChatFirst")
             }
-            // Reset so the same file can be selected again
-            e.target.value = "";
-          }}
-        />
+            className="flex-1 bg-transparent outline-none text-sm sm:text-[15px] placeholder:text-[var(--text-secondary)] disabled:opacity-50 min-w-0"
+          />
 
-        <input
-          type="text"
-          value={userInput}
-          onChange={(e) => setUserInput(e.target.value)}
-          disabled={isLoading}
-          placeholder={
-            activeId ? t("chat.inputPlaceholder") : t("chat.newChatFirst")
-          }
-          className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-[var(--text-secondary)] disabled:opacity-50"
-        />
+          <button
+            type="button"
+            onClick={onGenerateImage}
+            disabled={isLoading || !userInput.trim() || !activeId}
+            className="p-2 sm:p-2.5 rounded-xl text-[var(--text-secondary)] hover:text-purple-400 hover:bg-purple-500/10 transition-all disabled:opacity-40"
+            title={t("chat.generateImage")}
+          >
+            <FiImage className="w-5 h-5" />
+          </button>
 
-        <button
-          type="button"
-          onClick={onGenerateImage}
-          disabled={isLoading || !userInput.trim() || !activeId}
-          className="p-2.5 rounded-xl text-[var(--text-secondary)] hover:text-purple-400 hover:bg-purple-500/10 transition-all disabled:opacity-40"
-          title={t("chat.generateImage")}
-        >
-          <FiImage className="w-5 h-5" />
-        </button>
-
-        <button
-          type="submit"
-          disabled={isLoading || (!userInput.trim() && files.length === 0)}
-          className="p-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 hover:scale-105 transition-all disabled:opacity-40 disabled:hover:scale-100"
-        >
-          <FiSend className="w-5 h-5" />
-        </button>
-      </form>
+          <button
+            type="submit"
+            disabled={isLoading || (!userInput.trim() && files.length === 0)}
+            className="p-2 sm:p-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 hover:scale-105 transition-all disabled:opacity-40 disabled:hover:scale-100"
+          >
+            <FiSend className="w-5 h-5" />
+          </button>
+        </form>
       </div>
 
       {/* Image Modal */}
@@ -301,7 +300,7 @@ function ChatPage() {
           <div className="relative max-w-3xl w-full animate-fade-in">
             <button
               onClick={() => setShowImageModal(false)}
-              className="absolute -top-12 right-0 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+              className="absolute top-4 right-4 sm:-top-12 sm:right-0 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors z-10"
             >
               <FiX className="w-5 h-5" />
             </button>

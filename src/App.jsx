@@ -20,9 +20,15 @@ function App() {
   return (
     <SettingsProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-300 selection:bg-sky-500/30">
+        {/*
+          min-h-[100dvh] uses the dynamic viewport unit so mobile browsers
+          (iOS Safari, Chrome Android) correctly account for collapsing
+          toolbars. flex-col + flex-1 on <main> lets pages fill the
+          remaining height without brittle calc() magic numbers.
+        */}
+        <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-300 selection:bg-sky-500/30">
           <Navbar />
-          <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <main className="w-full max-w-6xl mx-auto px-3 sm:px-4 lg:px-8 py-3 sm:py-4 lg:py-6 flex-1 min-h-0">
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />

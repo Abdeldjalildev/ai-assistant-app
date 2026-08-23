@@ -60,7 +60,7 @@ const ChatThreadSidebar = ({
 
   return (
     <>
-      {/* Mobile overlay */}
+      {/* Mobile overlay backdrop */}
       <div
         className={`fixed inset-0 z-20 bg-black/40 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
           isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
@@ -70,13 +70,13 @@ const ChatThreadSidebar = ({
       />
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-30 w-72 glass-strong border-r border-[var(--border)] transform transition-transform duration-300 ease-out flex flex-col ${
+        className={`fixed lg:static inset-y-0 left-0 z-30 w-72 max-w-[85vw] glass-strong border-r border-[var(--border)] transform transition-transform duration-300 ease-out flex flex-col ${
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
         aria-label={t("sidebar.ariaLabel")}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
+        {/* Header — slightly tighter padding on small screens */}
+        <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-[var(--border)]">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 shadow-lg shadow-sky-500/20">
               <Sparkles className="h-4 w-4 text-white" />
@@ -105,8 +105,8 @@ const ChatThreadSidebar = ({
           </div>
         </div>
 
-        {/* Conversation List */}
-        <nav className="flex-1 overflow-y-auto py-2 px-2 space-y-0.5">
+        {/* Conversation List — touch-pan-y improves mobile scroll feel */}
+        <nav className="flex-1 overflow-y-auto touch-pan-y py-2 px-2 space-y-0.5">
           {conversations.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
               <MessageSquare className="h-10 w-10 text-[var(--text-secondary)] opacity-40 mb-3" />
