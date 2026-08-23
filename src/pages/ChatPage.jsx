@@ -6,6 +6,7 @@ import ChatThreadSidebar from "../components/ChatThreadSidebar";
 import { ChatMessageActions } from "../components/ChatMessageActions";
 import { useFileAttachments } from "../hooks/useFileAttachments";
 import { useTranslation } from "../hooks/useTranslation";
+import { PanelLeftOpen } from "lucide-react";
 import {
   FiSend,
   FiTrash2,
@@ -14,6 +15,7 @@ import {
   FiX,
   FiDownload,
   FiPaperclip,
+  FiMenu,
 } from "react-icons/fi";
 
 function ChatPage() {
@@ -40,6 +42,7 @@ function ChatPage() {
 
   const [showImageModal, setShowImageModal] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const chatBoxRef = useRef(null);
 
   // Auto-scroll to the latest message whenever history or loading state changes.
@@ -71,7 +74,7 @@ function ChatPage() {
 
   return (
     <div className="flex h-full gap-0 lg:gap-5 animate-fade-in">
-      {/* Thread Sidebar */}
+      {/* Sidebar — mobile overlay + desktop collapsible */}
       <ChatThreadSidebar
         conversations={conversations}
         activeId={activeId}
@@ -80,19 +83,45 @@ function ChatPage() {
         onNewChat={startNewChat}
         isOpen={sidebarOpen}
         onToggle={() => setSidebarOpen((v) => !v)}
+        isCollapsed={sidebarCollapsed}
+        onCollapse={() => setSidebarCollapsed(true)}
       />
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col gap-3 sm:gap-5 min-w-0 max-w-4xl mx-auto w-full px-3 sm:px-4 lg:px-0">
         {/* Header */}
         <div className="flex items-center justify-between shrink-0 pt-1 sm:pt-2">
-          <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight truncate">
-              {t("chat.title")}
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5 truncate">
-              {activeId ? t("chat.subtitleActive") : t("chat.subtitleInactive")}
-            </p>
+          <div className="flex items-center gap-2 min-w-0">
+            {/* Mobile hamburger — opens the sidebar overlay */}
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 rounded-xl glass text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors shrink-0"
+              aria-label="Open sidebar"
+            >
+              <FiMenu className="w-5 h-5" />
+            </button>
+
+            {/* Desktop expand button — appears only when sidebar is collapsed */}
+            {sidebarCollapsed && (
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed(false)}
+                className="hidden lg:flex p-2 rounded-xl glass text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors shrink-0"
+                title="Show threads"
+              >
+                <PanelLeftOpen className="w-5 h-5" />
+              </button>
+            )}
+
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight truncate">
+                {t("chat.title")}
+              </h1>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5 truncate">
+                {activeId ? t("chat.subtitleActive") : t("chat.subtitleInactive")}
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-3">

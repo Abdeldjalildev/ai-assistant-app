@@ -8,6 +8,7 @@ import {
   X,
   ChevronRight,
   Sparkles,
+  PanelLeftClose,
 } from "lucide-react";
 import { useTranslation } from "../hooks/useTranslation";
 
@@ -19,6 +20,8 @@ const ChatThreadSidebar = ({
   onNewChat,
   isOpen,
   onToggle,
+  isCollapsed,
+  onCollapse,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -70,12 +73,17 @@ const ChatThreadSidebar = ({
       />
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-30 w-72 max-w-[85vw] glass-strong border-r border-[var(--border)] transform transition-transform duration-300 ease-out flex flex-col ${
-          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        }`}
+        className={`fixed lg:static inset-y-0 left-0 z-30 
+          w-72 max-w-[85vw] lg:max-w-none
+          ${isCollapsed ? "lg:w-0 lg:opacity-0 lg:overflow-hidden lg:border-none" : "lg:w-72 lg:opacity-100"} 
+          glass-strong border-r border-[var(--border)] 
+          transform transition-all duration-300 ease-out 
+          flex flex-col
+          ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
+        `}
         aria-label={t("sidebar.ariaLabel")}
       >
-        {/* Header — slightly tighter padding on small screens */}
+        {/* Header */}
         <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-[var(--border)]">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 shadow-lg shadow-sky-500/20">
@@ -95,6 +103,17 @@ const ChatThreadSidebar = ({
               <Plus className="h-4 w-4 text-[var(--text-secondary)] transition-colors group-hover:text-[var(--text-primary)]" />
             </button>
 
+            {/* Desktop collapse button — hides the sidebar and lets chat expand */}
+            {onCollapse && (
+              <button
+                onClick={onCollapse}
+                className="hidden lg:flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-white/5"
+                title="Collapse sidebar"
+              >
+                <PanelLeftClose className="h-4 w-4 text-[var(--text-secondary)]" />
+              </button>
+            )}
+
             <button
               onClick={onToggle}
               className="flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-white/5 lg:hidden"
@@ -105,7 +124,7 @@ const ChatThreadSidebar = ({
           </div>
         </div>
 
-        {/* Conversation List — touch-pan-y improves mobile scroll feel */}
+        {/* Conversation List */}
         <nav className="flex-1 overflow-y-auto touch-pan-y py-2 px-2 space-y-0.5">
           {conversations.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center">

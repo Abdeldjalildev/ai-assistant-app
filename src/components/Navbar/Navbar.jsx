@@ -11,7 +11,7 @@ function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const linkBase =
-    "block w-full px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200";
+    "px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200";
   const linkInactive =
     "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5";
   const linkActive = "bg-sky-500/10 text-sky-400";
@@ -25,15 +25,21 @@ function Navbar() {
 
   return (
     <nav className="sticky top-3 sm:top-4 z-50 mx-auto max-w-5xl px-3 sm:px-4">
-      {/* relative is required for the absolute mobile dropdown positioning */}
       <div className="glass-strong rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between relative">
-        {/* Brand: slightly smaller on very small screens to save width */}
-        <h2 className="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
-          {t("app.name")}
-        </h2>
+        {/* Brand / Logo — clickable on mobile to toggle the menu */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((v) => !v)}
+          className="text-left lg:pointer-events-none"
+          aria-label="Toggle navigation menu"
+        >
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
+            {t("app.name")}
+          </h2>
+        </button>
 
-        {/* Desktop Navigation — hidden below md breakpoint */}
-        <div className="hidden md:flex items-center gap-1">
+        {/* Desktop Navigation */}
+        <div className="hidden lg:flex items-center gap-1">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -50,7 +56,7 @@ function Navbar() {
 
         {/* Desktop User Profile */}
         {user && (
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             <div className="text-right">
               <span className="text-xs font-medium text-[var(--text-secondary)] block leading-tight">
                 {user.name}
@@ -67,10 +73,10 @@ function Navbar() {
           </div>
         )}
 
-        {/* Mobile Hamburger — visible only below md */}
+        {/* Mobile Hamburger */}
         <button
           type="button"
-          className="md:hidden p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
+          className="lg:hidden p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
           onClick={() => setMobileOpen((v) => !v)}
           aria-label="Toggle menu"
         >
@@ -81,30 +87,39 @@ function Navbar() {
           )}
         </button>
 
-        {/* Mobile Dropdown Menu — absolute below the navbar bar */}
+        {/* Mobile Dropdown — clean horizontal row underneath the brand */}
         {mobileOpen && (
-          <div className="absolute top-full left-0 right-0 mt-2 glass-strong rounded-2xl p-3 md:hidden flex flex-col gap-1 shadow-xl">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `${linkBase} ${isActive ? linkActive : linkInactive}`
-                }
-                onClick={() => setMobileOpen(false)}
-              >
-                {item.label}
-              </NavLink>
-            ))}
+          <div className="absolute top-full left-4 right-4 sm:left-0 sm:right-0 mt-2 glass-strong rounded-2xl p-3 md:hidden shadow-xl border border-[var(--border)] z-50 animate-fade-in">
+            {/* Nav items in a centered horizontal flex that wraps gracefully */}
+            <div className="flex flex-wrap justify-center gap-2">
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                      isActive
+                        ? "bg-sky-500/10 text-sky-400"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5"
+                    }`
+                  }
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+
+            {/* User summary inside the dropdown if logged in */}
             {user && (
-              <div className="mt-2 pt-2 border-t border-[var(--border)] flex items-center gap-3 px-4 py-2">
+              <div className="mt-2 pt-2 border-t border-[var(--border)] flex items-center justify-center gap-3 px-4 py-2">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white text-xs font-bold">
                   {user.name.charAt(0).toUpperCase()}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{user.name}</p>
+                <div className="text-center">
+                  <p className="text-sm font-medium">{user.name}</p>
                   {user.email && (
-                    <p className="text-xs text-[var(--text-secondary)] truncate">
+                    <p className="text-xs text-[var(--text-secondary)]">
                       {user.email}
                     </p>
                   )}
