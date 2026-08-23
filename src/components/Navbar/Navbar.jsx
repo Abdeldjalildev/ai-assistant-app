@@ -26,7 +26,7 @@ function Navbar() {
   return (
     <nav className="sticky top-3 sm:top-4 z-50 mx-auto max-w-5xl px-3 sm:px-4">
       <div className="glass-strong rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between relative">
-        {/* Brand */}
+        {/* Brand — static text, no click handler. Only the hamburger toggles the menu. */}
         <h2 className="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
           {t("app.name")}
         </h2>
@@ -79,43 +79,53 @@ function Navbar() {
           )}
         </button>
 
-        {/* Mobile Dropdown — fixed position below navbar, z-40 so it hides behind sidebar (z-[70]) when open */}
+        {/* Mobile Menu Modal — full-screen overlay with dark backdrop */}
         {mobileOpen && (
-          <div className="fixed left-3 right-3 top-[4.5rem] sm:top-[5rem] z-40 glass-strong rounded-2xl p-3 lg:hidden shadow-xl border border-[var(--border)] animate-fade-in">
-            <div className="flex flex-wrap justify-center gap-2">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    `px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                      isActive
-                        ? "bg-sky-500/10 text-sky-400"
-                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5"
-                    }`
-                  }
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </div>
+          <div className="fixed inset-0 z-[55] lg:hidden">
+            {/* Backdrop: blocks all clicks and visually obscures the chat content */}
+            <div
+              className="absolute inset-0 bg-black/70 backdrop-blur-md"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+            />
 
-            {user && (
-              <div className="mt-2 pt-2 border-t border-[var(--border)] flex items-center justify-center gap-3 px-4 py-2">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white text-xs font-bold">
-                  {user.name.charAt(0).toUpperCase()}
-                </div>
-                <div className="text-center">
-                  <p className="text-sm font-medium">{user.name}</p>
-                  {user.email && (
-                    <p className="text-xs text-[var(--text-secondary)]">
-                      {user.email}
-                    </p>
-                  )}
-                </div>
+            {/* Menu card: positioned below the navbar bar, centered horizontally */}
+            <div className="absolute left-4 right-4 top-20 glass-strong rounded-2xl p-5 shadow-2xl border border-[var(--border)] animate-fade-in">
+              <div className="flex flex-col gap-1">
+                {navItems.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `px-4 py-3 rounded-xl text-base font-medium transition-all ${
+                        isActive
+                          ? "bg-sky-500/10 text-sky-400"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5"
+                      }`
+                    }
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
               </div>
-            )}
+
+              {user && (
+                <div className="mt-3 pt-3 border-t border-[var(--border)] flex items-center gap-3 px-4 py-2">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white font-bold">
+                    {user.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium truncate">{user.name}</p>
+                    {user.email && (
+                      <p className="text-xs text-[var(--text-secondary)] truncate">
+                        {user.email}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
